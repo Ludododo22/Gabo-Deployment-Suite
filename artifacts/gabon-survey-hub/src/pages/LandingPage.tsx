@@ -4,9 +4,9 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import {
-  Globe, Shield, Wifi, BarChart3, Users, CheckCircle2, ArrowRight,
-  FileText, MapPin, RefreshCw, Zap, Lock, Building2, ChevronRight,
-  Star, Download, Link2, Layout
+  Globe, Wifi, BarChart3, Users, CheckCircle2, ArrowRight,
+  MapPin, RefreshCw, Zap, Building2, ChevronRight,
+  Star, Download, Link2, Layout, Shield
 } from "lucide-react";
 
 const FEATURES = [
@@ -42,8 +42,9 @@ const TESTIMONIALS = [
     name: "Dr. Marie Obame",
     role: "Directrice de la Sante Publique",
     org: "Ministere de la Sante, Gabon",
-    avatar: "MO",
+    avatar: "https://i.pravatar.cc/80?img=47",
     color: "bg-blue-100 text-blue-700",
+    initials: "MO",
     text: "GabonSurveyHub a transforme nos enquetes epidemiologiques. Nous collectons des donnees fiables meme dans les zones rurales sans connexion. Le gain de temps est considerable.",
     stars: 5,
   },
@@ -51,8 +52,9 @@ const TESTIMONIALS = [
     name: "Jean-Paul Ndong",
     role: "Charge de Programme",
     org: "UNDP Gabon",
-    avatar: "JN",
+    avatar: "https://i.pravatar.cc/80?img=12",
     color: "bg-emerald-100 text-emerald-700",
+    initials: "JN",
     text: "La plateforme est exceptionnelle pour nos evaluations terrain. Les fonctionnalites de geolocalisation et d'export CSV simplifient enormement notre travail d'analyse.",
     stars: 5,
   },
@@ -60,22 +62,43 @@ const TESTIMONIALS = [
     name: "Sylvie Moussavou",
     role: "Responsable Suivi-Evaluation",
     org: "Banque Mondiale - Gabon",
-    avatar: "SM",
+    avatar: "https://i.pravatar.cc/80?img=32",
     color: "bg-purple-100 text-purple-700",
+    initials: "SM",
     text: "Nous utilisons GabonSurveyHub pour nos enquetes de satisfaction aupres des beneficiaires. L'interface est intuitive et les rapports sont d'une qualite professionnelle.",
     stars: 5,
+  },
+];
+
+const FIELD_PHOTOS = [
+  {
+    src: "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=600&q=80",
+    caption: "Enqueteurs sur le terrain",
+    tag: "Zone rurale",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1551434678-e076c223a692?w=600&q=80",
+    caption: "Collecte sur tablette",
+    tag: "Mode offline",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&q=80",
+    caption: "Analyse des donnees",
+    tag: "Temps reel",
   },
 ];
 
 const fadeUp = { initial: { opacity: 0, y: 30 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5 } };
 const staggerContainer = { animate: { transition: { staggerChildren: 0.1 } } };
 
-const HERO_IMG = "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=900&q=80";
-const DASHBOARD_IMG = "https://media.istockphoto.com/id/1483163983/photo/analyst-team-colleague-discuss-financial-data-on-digital-dashboard-enthusiastic.jpg?s=612x612&w=0&k=20&c=612_byPRQMX21CyxrlnND5BoDAe3Rq1mjb2p6C6mvxw=";
+const HERO_BG = "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1920&q=80";
+const DASHBOARD_IMG = "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&q=80";
+const MOBILE_COLLECT_IMG = "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=900&q=80";
 
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-background font-sans">
+      {/* ── HEADER ─────────────────────────────────────── */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-border/50 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -107,120 +130,124 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <section className="pt-28 pb-0 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/5" />
-        <div className="absolute top-20 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent/10 rounded-full blur-3xl" />
+      {/* ── HERO — plein écran avec background image ───── */}
+      <section className="relative min-h-screen flex items-center overflow-hidden">
+        {/* Background image */}
+        <div className="absolute inset-0">
+          <img
+            src={HERO_BG}
+            alt="Equipe professionnelle collectant des donnees terrain"
+            className="w-full h-full object-cover object-center"
+            loading="eager"
+          />
+          {/* Gradient overlay — heavy on left, lighter on right */}
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-900/92 via-slate-900/75 to-slate-900/40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent" />
+        </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-12 items-center pb-16">
-            <div>
-              <motion.div {...fadeUp} className="inline-flex items-center gap-2 bg-primary/10 text-primary rounded-full px-4 py-1.5 text-sm font-medium mb-6 border border-primary/20">
-                <Zap className="w-3.5 h-3.5" />
-                Plateforme N°1 de collecte de donnees au Gabon
-              </motion.div>
+        {/* Content */}
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16">
+          <div className="max-w-2xl">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="inline-flex items-center gap-2 bg-white/10 backdrop-blur border border-white/20 text-white rounded-full px-4 py-1.5 text-sm font-medium mb-6"
+            >
+              <Zap className="w-3.5 h-3.5 text-amber-400" />
+              Plateforme N°1 de collecte de donnees au Gabon
+            </motion.div>
 
-              <motion.h1
-                initial={{ opacity: 0, y: 40 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-                className="text-4xl md:text-6xl font-black text-foreground leading-tight mb-6 tracking-tight"
-              >
-                Collectez des
-                <span className="text-primary block">donnees terrain</span>
-                <span className="text-accent">sans limite</span>
-              </motion.h1>
+            <motion.h1
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.1 }}
+              className="text-4xl md:text-6xl font-black text-white leading-tight mb-6 tracking-tight"
+            >
+              Collectez des
+              <span className="block text-amber-400">donnees terrain</span>
+              <span className="text-white/80">sans limite</span>
+            </motion.h1>
 
-              <motion.p
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-                className="text-lg text-muted-foreground mb-8 leading-relaxed"
-              >
-                GabonSurveyHub est la plateforme SaaS professionnelle pour gouvernements, ONG et entreprises qui veulent collecter des donnees fiables en milieu rural et urbain, meme sans connexion Internet.
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.3 }}
-                className="flex flex-col sm:flex-row items-start gap-4"
-              >
-                <Link href="/register">
-                  <Button size="lg" className="bg-primary hover:bg-primary/90 h-12 px-8 text-base font-semibold shadow-lg" data-testid="button-cta-register">
-                    Essayer gratuitement — 14 jours
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </Link>
-                <Link href="/pricing">
-                  <Button variant="outline" size="lg" className="h-12 px-8 text-base" data-testid="button-see-pricing">
-                    Voir les tarifs
-                  </Button>
-                </Link>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
-                className="flex items-center gap-4 mt-6"
-              >
-                <p className="text-xs text-muted-foreground">Aucune carte bancaire requise · Annulation a tout moment</p>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.6 }}
-                className="flex items-center gap-3 mt-6 pt-6 border-t border-border/50"
-              >
-                {["Offline PWA", "Export CSV", "GPS integre", "12 types de questions"].map(tag => (
-                  <Badge key={tag} variant="secondary" className="text-xs gap-1">
-                    <CheckCircle2 className="w-3 h-3 text-primary" /> {tag}
-                  </Badge>
-                ))}
-              </motion.div>
-            </div>
+            <motion.p
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="text-lg text-white/75 mb-8 leading-relaxed max-w-xl"
+            >
+              GabonSurveyHub est la plateforme SaaS professionnelle pour gouvernements, ONG et entreprises qui veulent collecter des donnees fiables en milieu rural et urbain, meme sans connexion Internet.
+            </motion.p>
 
             <motion.div
-              initial={{ opacity: 0, x: 40 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="relative hidden lg:block"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="flex flex-col sm:flex-row items-start gap-4"
             >
-              <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-border/30">
-                <img
-                  src={HERO_IMG}
-                  alt="Enqueteurs terrain collectant des donnees avec tablettes"
-                  className="w-full h-80 object-cover"
-                  loading="eager"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4">
-                  <div className="bg-white/95 backdrop-blur rounded-xl p-3 shadow-lg">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold text-foreground">12 reponses synchronisees</p>
-                        <p className="text-xs text-muted-foreground">Zone rurale · Offline → Online</p>
-                      </div>
-                      <Badge className="text-xs bg-emerald-100 text-emerald-700">Sync</Badge>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <Link href="/register">
+                <Button size="lg" className="bg-primary hover:bg-primary/90 h-12 px-8 text-base font-semibold shadow-xl" data-testid="button-cta-register">
+                  Essayer gratuitement — 14 jours
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+              <Link href="/pricing">
+                <Button variant="outline" size="lg" className="h-12 px-8 text-base border-white/30 text-white hover:bg-white/10 hover:text-white bg-transparent" data-testid="button-see-pricing">
+                  Voir les tarifs
+                </Button>
+              </Link>
+            </motion.div>
 
-              <div className="absolute -top-4 -right-4 bg-primary text-white rounded-xl p-3 shadow-xl">
-                <p className="text-2xl font-black">180K+</p>
-                <p className="text-xs text-primary-foreground/80">Reponses</p>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="mt-6"
+            >
+              <p className="text-xs text-white/50 mb-4">Aucune carte bancaire requise · Annulation a tout moment</p>
+              <div className="flex items-center gap-3 flex-wrap">
+                {["Offline PWA", "Export CSV", "GPS integre", "12 types de questions"].map(tag => (
+                  <Badge key={tag} className="text-xs gap-1 bg-white/10 text-white border-white/20 hover:bg-white/20">
+                    <CheckCircle2 className="w-3 h-3 text-amber-400" /> {tag}
+                  </Badge>
+                ))}
               </div>
             </motion.div>
           </div>
         </div>
+
+        {/* Floating stats card — bottom right */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.6 }}
+          className="absolute bottom-10 right-6 lg:right-12 hidden md:grid grid-cols-2 gap-3 z-10"
+        >
+          {STATS.map(stat => (
+            <div key={stat.label} className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-5 py-4 text-center min-w-[120px]">
+              <p className="text-2xl font-black text-white">{stat.value}</p>
+              <p className="text-xs text-white/60 mt-0.5">{stat.label}</p>
+            </div>
+          ))}
+        </motion.div>
+
+        {/* Scroll indicator */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1 }}
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 z-10"
+        >
+          <div className="w-5 h-8 border-2 border-white/30 rounded-full flex items-start justify-center p-1">
+            <motion.div
+              animate={{ y: [0, 10, 0] }}
+              transition={{ repeat: Infinity, duration: 1.5 }}
+              className="w-1.5 h-1.5 bg-white/60 rounded-full"
+            />
+          </div>
+        </motion.div>
       </section>
 
+      {/* ── CLIENTS BAR ────────────────────────────────── */}
       <section className="py-10 bg-primary">
         <div className="max-w-7xl mx-auto px-4">
           <p className="text-center text-primary-foreground/60 text-sm uppercase tracking-widest mb-6">Fait confiance par</p>
@@ -235,26 +262,50 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="py-16 bg-background">
+      {/* ── EN ACTION — photos terrain ─────────────────── */}
+      <section className="py-20 bg-muted/20">
         <div className="max-w-7xl mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-12"
+          >
+            <Badge variant="secondary" className="mb-4">Sur le terrain</Badge>
+            <h2 className="text-3xl md:text-4xl font-black text-foreground mb-4">De la collecte a l'analyse</h2>
+            <p className="text-muted-foreground max-w-xl mx-auto">
+              Des enqueteurs de terrain aux analystes data, GabonSurveyHub accompagne chaque etape de votre processus.
+            </p>
+          </motion.div>
+
           <motion.div
             initial="initial"
             whileInView="animate"
             viewport={{ once: true }}
             variants={staggerContainer}
-            className="grid grid-cols-2 md:grid-cols-4 gap-8"
+            className="grid md:grid-cols-3 gap-6"
           >
-            {STATS.map(stat => (
-              <motion.div key={stat.label} variants={fadeUp} className="text-center">
-                <p className="text-4xl md:text-5xl font-black text-primary mb-1">{stat.value}</p>
-                <p className="text-sm text-muted-foreground">{stat.label}</p>
+            {FIELD_PHOTOS.map((photo, i) => (
+              <motion.div key={i} variants={fadeUp} className="group relative rounded-2xl overflow-hidden shadow-lg">
+                <img
+                  src={photo.src}
+                  alt={photo.caption}
+                  className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4">
+                  <Badge className="mb-2 bg-primary/90 text-white text-xs">{photo.tag}</Badge>
+                  <p className="text-white font-semibold">{photo.caption}</p>
+                </div>
               </motion.div>
             ))}
           </motion.div>
         </div>
       </section>
 
-      <section id="fonctionnalites" className="py-20 bg-muted/30">
+      {/* ── FONCTIONNALITES ────────────────────────────── */}
+      <section id="fonctionnalites" className="py-20 bg-background">
         <div className="max-w-7xl mx-auto px-4">
           <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
             <Badge variant="secondary" className="mb-4">Fonctionnalites</Badge>
@@ -285,7 +336,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="py-20 bg-background">
+      {/* ── DASHBOARD ANALYTICS ────────────────────────── */}
+      <section className="py-20 bg-muted/30">
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
@@ -309,25 +361,78 @@ export default function LandingPage() {
               </Link>
             </motion.div>
             <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="relative">
-              <div className="rounded-2xl overflow-hidden shadow-xl border border-border/30">
+              <div className="rounded-2xl overflow-hidden shadow-2xl border border-border/30">
                 <img
                   src={DASHBOARD_IMG}
-                  alt="Equipe analysant tableau de bord de donnees"
+                  alt="Tableau de bord d'analyse de donnees"
                   className="w-full h-72 object-cover"
                   loading="lazy"
                 />
+                <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-border/20 pointer-events-none" />
+              </div>
+              {/* Floating badge */}
+              <div className="absolute -bottom-4 -left-4 bg-white rounded-xl shadow-xl px-4 py-3 flex items-center gap-3 border border-border/30">
+                <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center">
+                  <BarChart3 className="w-4 h-4 text-emerald-600" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-foreground">+24% reponses</p>
+                  <p className="text-xs text-muted-foreground">vs mois precedent</p>
+                </div>
               </div>
             </motion.div>
           </div>
         </div>
       </section>
 
+      {/* ── COLLECTE MOBILE ────────────────────────────── */}
+      <section className="py-20 bg-background">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="relative order-2 lg:order-1">
+              <div className="rounded-2xl overflow-hidden shadow-2xl border border-border/30">
+                <img
+                  src={MOBILE_COLLECT_IMG}
+                  alt="Collecte de donnees sur smartphone"
+                  className="w-full h-72 object-cover"
+                  loading="lazy"
+                />
+              </div>
+              {/* Offline pill */}
+              <div className="absolute -top-4 -right-4 bg-slate-900 text-white rounded-xl shadow-xl px-4 py-3 flex items-center gap-2">
+                <Wifi className="w-4 h-4 text-amber-400" />
+                <div>
+                  <p className="text-xs font-bold">Mode Offline</p>
+                  <p className="text-xs text-white/60">8 reponses en attente</p>
+                </div>
+              </div>
+            </motion.div>
+            <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="order-1 lg:order-2">
+              <Badge variant="secondary" className="mb-4">Mobile-first</Badge>
+              <h2 className="text-3xl md:text-4xl font-black text-foreground mb-4">Concu pour le terrain, optimise pour le mobile</h2>
+              <p className="text-muted-foreground mb-6 leading-relaxed">
+                Vos enqueteurs collectent des reponses sur smartphone ou tablette, meme en zone rurale sans 4G. Les donnees sont stockees localement et synchronisees des la reconnexion.
+              </p>
+              <ul className="space-y-3">
+                {["Installation PWA en 2 secondes", "Stockage local IndexedDB fiable", "Sync automatique en arriere-plan", "GPS et photo directement integres"].map(item => (
+                  <li key={item} className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── TEMOIGNAGES ────────────────────────────────── */}
       <section id="temoignages" className="py-20 bg-muted/30">
         <div className="max-w-7xl mx-auto px-4">
           <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
             <Badge variant="secondary" className="mb-4">Temoignages</Badge>
             <h2 className="text-3xl md:text-5xl font-black text-foreground mb-4">Ils nous font confiance</h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">Discover what our clients say about GabonSurveyHub.</p>
+            <p className="text-muted-foreground max-w-xl mx-auto">Ce que nos clients disent de GabonSurveyHub.</p>
           </motion.div>
           <motion.div
             initial="initial"
@@ -338,7 +443,7 @@ export default function LandingPage() {
           >
             {TESTIMONIALS.map(t => (
               <motion.div key={t.name} variants={fadeUp}>
-                <Card className="h-full border-border/50 hover:shadow-md transition-all duration-200">
+                <Card className="h-full border-border/50 hover:shadow-lg transition-all duration-200">
                   <CardContent className="p-6">
                     <div className="flex gap-0.5 mb-4">
                       {Array.from({ length: t.stars }).map((_, i) => (
@@ -347,8 +452,20 @@ export default function LandingPage() {
                     </div>
                     <p className="text-sm text-muted-foreground leading-relaxed mb-5 italic">"{t.text}"</p>
                     <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0 ${t.color}`}>
-                        {t.avatar}
+                      <img
+                        src={t.avatar}
+                        alt={t.name}
+                        className="w-11 h-11 rounded-full object-cover flex-shrink-0 border-2 border-border/40"
+                        loading="lazy"
+                        onError={(e) => {
+                          const el = e.currentTarget;
+                          el.style.display = "none";
+                          const next = el.nextElementSibling as HTMLElement | null;
+                          if (next) next.style.display = "flex";
+                        }}
+                      />
+                      <div className={`w-11 h-11 rounded-full items-center justify-center font-bold text-sm flex-shrink-0 ${t.color} hidden`}>
+                        {t.initials}
                       </div>
                       <div>
                         <p className="text-sm font-bold text-foreground">{t.name}</p>
@@ -364,6 +481,7 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ── TARIFS ─────────────────────────────────────── */}
       <section id="tarifs" className="py-20 bg-background">
         <div className="max-w-7xl mx-auto px-4">
           <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
@@ -381,10 +499,10 @@ export default function LandingPage() {
             {PLANS.map(plan => (
               <motion.div key={plan.name} variants={fadeUp}>
                 <Card className={`h-full ${plan.highlight ? "border-primary shadow-xl shadow-primary/20 ring-2 ring-primary" : "border-border"} relative overflow-hidden`}>
-                  {plan.highlight && <div className="absolute top-0 left-0 right-0 h-1 bg-accent" />}
+                  {plan.highlight && <div className="absolute top-0 left-0 right-0 h-1 bg-amber-400" />}
                   {plan.highlight && (
                     <div className="absolute top-3 right-3">
-                      <Badge className="bg-accent text-accent-foreground text-xs">Recommande</Badge>
+                      <Badge className="bg-amber-400 text-slate-900 text-xs font-bold">Recommande</Badge>
                     </div>
                   )}
                   <CardContent className="p-6">
@@ -415,22 +533,41 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="py-20 bg-primary text-primary-foreground">
-        <div className="max-w-4xl mx-auto px-4 text-center">
+      {/* ── CTA FINAL ──────────────────────────────────── */}
+      <section className="relative py-24 overflow-hidden">
+        <div className="absolute inset-0">
+          <img
+            src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1920&q=80"
+            alt="Equipe terrain"
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-primary/88" />
+        </div>
+        <div className="relative z-10 max-w-4xl mx-auto px-4 text-center">
           <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-            <h2 className="text-3xl md:text-5xl font-black mb-4">Pret a transformer votre collecte de donnees ?</h2>
-            <p className="text-primary-foreground/70 mb-8 text-lg">Rejoignez +45 organisations qui font confiance a GabonSurveyHub pour leurs enquetes terrain.</p>
-            <Link href="/register">
-              <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground h-12 px-8 text-base font-semibold" data-testid="button-final-cta">
-                Commencer gratuitement — 14 jours
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </Link>
+            <h2 className="text-3xl md:text-5xl font-black text-white mb-4">Pret a transformer votre collecte de donnees ?</h2>
+            <p className="text-white/70 mb-8 text-lg">Rejoignez +45 organisations qui font confiance a GabonSurveyHub pour leurs enquetes terrain.</p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link href="/register">
+                <Button size="lg" className="bg-amber-400 hover:bg-amber-300 text-slate-900 h-12 px-8 text-base font-bold shadow-xl" data-testid="button-final-cta">
+                  Commencer gratuitement — 14 jours
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+              <Link href="/login">
+                <Button size="lg" variant="outline" className="h-12 px-8 text-base border-white/30 text-white hover:bg-white/10 bg-transparent">
+                  Se connecter
+                </Button>
+              </Link>
+            </div>
+            <p className="text-white/40 text-xs mt-4">Aucune carte bancaire requise · Configuration en 2 minutes</p>
           </motion.div>
         </div>
       </section>
 
-      <footer className="py-10 bg-foreground text-foreground-foreground">
+      {/* ── FOOTER ─────────────────────────────────────── */}
+      <footer className="py-10 bg-slate-900 text-white">
         <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 bg-primary rounded flex items-center justify-center">
@@ -439,8 +576,8 @@ export default function LandingPage() {
             <span className="font-bold text-white">GabonSurveyHub</span>
             <Badge variant="secondary" className="text-xs">2025</Badge>
           </div>
-          <p className="text-xs text-muted-foreground">La plateforme de collecte de donnees terrain au Gabon.</p>
-          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+          <p className="text-xs text-slate-400">La plateforme de collecte de donnees terrain au Gabon.</p>
+          <div className="flex items-center gap-4 text-xs text-slate-400">
             <a href="#" className="hover:text-white transition-colors">Confidentialite</a>
             <a href="#" className="hover:text-white transition-colors">Conditions</a>
             <a href="#" className="hover:text-white transition-colors">Contact</a>
