@@ -1,0 +1,2 @@
+- [Question type alignment](question-types.md) — DB enum and frontend must use same type values; frontend aliases (radio, checkbox, etc.) cause 400 errors
+- [GabonSurveyHub project](gabon-survey-hub-overview.md) — key decisions: contract-first API, JWT token getter, question type alignment, publish is POST not PATCH

@@ -1,22 +1,37 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: GabonSurveyHub API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: organizations
+    description: Organization management
+  - name: users
+    description: User management
+  - name: surveys
+    description: Survey management
+  - name: questions
+    description: Question management
+  - name: responses
+    description: Survey responses
+  - name: dashboard
+    description: Dashboard & analytics
+  - name: sync
+    description: Offline sync
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +39,1354 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # Auth
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: OK
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  # Organizations
+  /organizations:
+    get:
+      operationId: listOrganizations
+      tags: [organizations]
+      summary: List organizations (super admin)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Organization"
+    post:
+      operationId: createOrganization
+      tags: [organizations]
+      summary: Create organization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganizationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organization"
+
+  /organizations/{id}:
+    get:
+      operationId: getOrganization
+      tags: [organizations]
+      summary: Get organization
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organization"
+    patch:
+      operationId: updateOrganization
+      tags: [organizations]
+      summary: Update organization
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganizationPatch"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organization"
+
+  # Users / Team
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List users in organization
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /users/invite:
+    post:
+      operationId: inviteUser
+      tags: [users]
+      summary: Invite user to organization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteInput"
+      responses:
+        "201":
+          description: Invite sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invite"
+
+  /users/accept-invite:
+    post:
+      operationId: acceptInvite
+      tags: [users]
+      summary: Accept invitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptInviteInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user role/permissions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserPatch"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Remove user from org
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /users/team-tree:
+    get:
+      operationId: getTeamTree
+      tags: [users]
+      summary: Get hierarchical team tree
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamTree"
+
+  # Surveys
+  /surveys:
+    get:
+      operationId: listSurveys
+      tags: [surveys]
+      summary: List surveys
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Survey"
+    post:
+      operationId: createSurvey
+      tags: [surveys]
+      summary: Create survey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SurveyInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Survey"
+
+  /surveys/{id}:
+    get:
+      operationId: getSurvey
+      tags: [surveys]
+      summary: Get survey with questions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurveyDetail"
+    patch:
+      operationId: updateSurvey
+      tags: [surveys]
+      summary: Update survey
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SurveyPatch"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Survey"
+    delete:
+      operationId: deleteSurvey
+      tags: [surveys]
+      summary: Delete survey
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /surveys/{id}/publish:
+    post:
+      operationId: publishSurvey
+      tags: [surveys]
+      summary: Publish survey
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Survey"
+
+  /surveys/{id}/archive:
+    post:
+      operationId: archiveSurvey
+      tags: [surveys]
+      summary: Archive survey
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Survey"
+
+  /surveys/{id}/analytics:
+    get:
+      operationId: getSurveyAnalytics
+      tags: [surveys]
+      summary: Get survey analytics
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurveyAnalytics"
+
+  # Questions
+  /surveys/{surveyId}/questions:
+    get:
+      operationId: listQuestions
+      tags: [questions]
+      summary: List questions for a survey
+      parameters:
+        - name: surveyId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Question"
+    post:
+      operationId: createQuestion
+      tags: [questions]
+      summary: Add question to survey
+      parameters:
+        - name: surveyId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuestionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+  /surveys/{surveyId}/questions/{questionId}:
+    patch:
+      operationId: updateQuestion
+      tags: [questions]
+      summary: Update question
+      parameters:
+        - name: surveyId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuestionPatch"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+    delete:
+      operationId: deleteQuestion
+      tags: [questions]
+      summary: Delete question
+      parameters:
+        - name: surveyId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /surveys/{surveyId}/questions/reorder:
+    post:
+      operationId: reorderQuestions
+      tags: [questions]
+      summary: Reorder questions
+      parameters:
+        - name: surveyId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReorderInput"
+      responses:
+        "200":
+          description: OK
+
+  # Responses
+  /surveys/{surveyId}/responses:
+    get:
+      operationId: listResponses
+      tags: [responses]
+      summary: List responses for a survey
+      parameters:
+        - name: surveyId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponseList"
+    post:
+      operationId: submitResponse
+      tags: [responses]
+      summary: Submit a response
+      parameters:
+        - name: surveyId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResponseInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+
+  /surveys/{surveyId}/responses/export:
+    get:
+      operationId: exportResponses
+      tags: [responses]
+      summary: Export responses as CSV
+      parameters:
+        - name: surveyId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExportResult"
+
+  # Sync (offline submissions)
+  /sync/submit:
+    post:
+      operationId: syncSubmit
+      tags: [sync]
+      summary: Submit batched offline responses
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncBatch"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncResult"
+
+  /sync/stats:
+    get:
+      operationId: getSyncStats
+      tags: [sync]
+      summary: Get sync queue statistics (admin)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncStats"
+
+  # Dashboard
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get organization-wide stats
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/activity:
+    get:
+      operationId: getActivityFeed
+      tags: [dashboard]
+      summary: Get recent activity feed
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/response-trend:
+    get:
+      operationId: getResponseTrend
+      tags: [dashboard]
+      summary: Get response count trend over time
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrendPoint"
+
+  /dashboard/top-surveys:
+    get:
+      operationId: getTopSurveys
+      tags: [dashboard]
+      summary: Get top surveys by response count
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SurveySummary"
+
+  # Packs / Subscription
+  /plans:
+    get:
+      operationId: listPlans
+      tags: [organizations]
+      summary: List available subscription plans
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+
+  /organizations/{id}/upgrade:
+    post:
+      operationId: upgradePlan
+      tags: [organizations]
+      summary: Upgrade subscription plan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpgradeInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organization"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    # Auth
+    RegisterInput:
+      type: object
+      required: [email, password, fullName, organizationName]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        fullName:
+          type: string
+        organizationName:
+          type: string
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/UserProfile"
+
+    UserProfile:
+      type: object
+      required: [id, email, fullName, role, organizationId, permissions]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        fullName:
+          type: string
+        role:
+          type: string
+          enum: [OWNER, ADMIN_AGENCE, CHEF_EQUIPE, ENQUETEUR, SUPER_ADMIN]
+        organizationId:
+          type: string
+        permissions:
+          type: integer
+        organization:
+          $ref: "#/components/schemas/Organization"
+
+    # Organization
+    Organization:
+      type: object
+      required: [id, name, subscriptionTier, maxUsers, maxProjects, maxResponses]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        ownerId:
+          type: ["string", "null"]
+        subscriptionTier:
+          type: string
+          enum: [trial, pro, business, enterprise]
+        maxUsers:
+          type: integer
+        maxProjects:
+          type: integer
+        maxResponses:
+          type: integer
+        currentUsers:
+          type: integer
+        currentProjects:
+          type: integer
+        currentResponses:
+          type: integer
+        trialEndsAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    OrganizationInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+
+    OrganizationPatch:
+      type: object
+      properties:
+        name:
+          type: string
+        logoUrl:
+          type: string
+        themeColor:
+          type: string
+
+    # User
+    User:
+      type: object
+      required: [id, email, fullName, role, organizationId, permissions, isActive]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        fullName:
+          type: string
+        role:
+          type: string
+          enum: [OWNER, ADMIN_AGENCE, CHEF_EQUIPE, ENQUETEUR]
+        organizationId:
+          type: string
+        parentUserId:
+          type: ["string", "null"]
+        permissions:
+          type: integer
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    UserPatch:
+      type: object
+      properties:
+        role:
+          type: string
+        permissions:
+          type: integer
+        isActive:
+          type: boolean
+
+    InviteInput:
+      type: object
+      required: [email, role]
+      properties:
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [ADMIN_AGENCE, CHEF_EQUIPE, ENQUETEUR]
+        permissions:
+          type: integer
+
+    AcceptInviteInput:
+      type: object
+      required: [token, password, fullName]
+      properties:
+        token:
+          type: string
+        password:
+          type: string
+          minLength: 8
+        fullName:
+          type: string
+
+    Invite:
+      type: object
+      required: [id, email, role, expiresAt]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        expiresAt:
+          type: string
+
+    TeamTree:
+      type: object
+      required: [id, fullName, role, children]
+      properties:
+        id:
+          type: string
+        fullName:
+          type: string
+        role:
+          type: string
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeamTree"
+
+    # Survey
+    Survey:
+      type: object
+      required: [id, title, status, organizationId, createdAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [draft, published, archived]
+        organizationId:
+          type: string
+        createdById:
+          type: string
+        responseCount:
+          type: integer
+        questionCount:
+          type: integer
+        completionRate:
+          type: number
+        geofencingEnabled:
+          type: boolean
+        geofenceLat:
+          type: ["number", "null"]
+        geofenceLng:
+          type: ["number", "null"]
+        geofenceRadius:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    SurveyDetail:
+      allOf:
+        - $ref: "#/components/schemas/Survey"
+        - type: object
+          properties:
+            questions:
+              type: array
+              items:
+                $ref: "#/components/schemas/Question"
+
+    SurveyInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        geofencingEnabled:
+          type: boolean
+        geofenceLat:
+          type: number
+        geofenceLng:
+          type: number
+        geofenceRadius:
+          type: number
+
+    SurveyPatch:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        geofencingEnabled:
+          type: boolean
+        geofenceLat:
+          type: number
+        geofenceLng:
+          type: number
+        geofenceRadius:
+          type: number
+
+    SurveyAnalytics:
+      type: object
+      required: [surveyId, totalResponses, completionRate, avgDuration, questionBreakdown]
+      properties:
+        surveyId:
+          type: string
+        totalResponses:
+          type: integer
+        completionRate:
+          type: number
+        avgDuration:
+          type: number
+        questionBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionAnalytics"
+        responseTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendPoint"
+
+    SurveySummary:
+      type: object
+      required: [id, title, responseCount, completionRate, status]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        responseCount:
+          type: integer
+        completionRate:
+          type: number
+        status:
+          type: string
+
+    # Question
+    Question:
+      type: object
+      required: [id, surveyId, type, title, position, required]
+      properties:
+        id:
+          type: string
+        surveyId:
+          type: string
+        type:
+          type: string
+          enum: [single_choice, multiple_choice, scale, nps, matrix, photo, signature, datetime, text, number, geolocation, ranking]
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        required:
+          type: boolean
+        position:
+          type: integer
+        options:
+          type: ["array", "null"]
+          items:
+            type: string
+        skipLogic:
+          type: ["string", "null"]
+
+    QuestionInput:
+      type: object
+      required: [type, title]
+      properties:
+        type:
+          type: string
+          enum: [single_choice, multiple_choice, scale, nps, matrix, photo, signature, datetime, text, number, geolocation, ranking]
+        title:
+          type: string
+        description:
+          type: string
+        required:
+          type: boolean
+        options:
+          type: array
+          items:
+            type: string
+        skipLogic:
+          type: string
+
+    QuestionPatch:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        required:
+          type: boolean
+        options:
+          type: array
+          items:
+            type: string
+        skipLogic:
+          type: string
+
+    QuestionAnalytics:
+      type: object
+      required: [questionId, title, type, responses]
+      properties:
+        questionId:
+          type: string
+        title:
+          type: string
+        type:
+          type: string
+        responses:
+          type: integer
+        breakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/BreakdownItem"
+
+    BreakdownItem:
+      type: object
+      required: [label, count, percentage]
+      properties:
+        label:
+          type: string
+        count:
+          type: integer
+        percentage:
+          type: number
+
+    ReorderInput:
+      type: object
+      required: [questionIds]
+      properties:
+        questionIds:
+          type: array
+          items:
+            type: string
+
+    # Responses
+    Response:
+      type: object
+      required: [id, surveyId, submittedAt]
+      properties:
+        id:
+          type: string
+        surveyId:
+          type: string
+        respondentId:
+          type: ["string", "null"]
+        answers:
+          type: object
+        geolocation:
+          type: ["object", "null"]
+        deviceInfo:
+          type: ["string", "null"]
+        duration:
+          type: ["integer", "null"]
+        submittedAt:
+          type: string
+
+    ResponseList:
+      type: object
+      required: [data, total, page, limit]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Response"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    ResponseInput:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: object
+        geolocation:
+          type: object
+        deviceInfo:
+          type: string
+        duration:
+          type: integer
+        offlineId:
+          type: string
+
+    ExportResult:
+      type: object
+      required: [downloadUrl, format, rowCount]
+      properties:
+        downloadUrl:
+          type: string
+        format:
+          type: string
+        rowCount:
+          type: integer
+
+    # Sync
+    SyncBatch:
+      type: object
+      required: [submissions]
+      properties:
+        submissions:
+          type: array
+          items:
+            $ref: "#/components/schemas/OfflineSubmission"
+
+    OfflineSubmission:
+      type: object
+      required: [offlineId, surveyId, answers, createdAt]
+      properties:
+        offlineId:
+          type: string
+        surveyId:
+          type: string
+        answers:
+          type: object
+        geolocation:
+          type: ["object", "null"]
+        deviceInfo:
+          type: ["string", "null"]
+        duration:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    SyncResult:
+      type: object
+      required: [synced, failed, duplicates]
+      properties:
+        synced:
+          type: integer
+        failed:
+          type: integer
+        duplicates:
+          type: integer
+        errors:
+          type: array
+          items:
+            type: string
+
+    SyncStats:
+      type: object
+      required: [pending, syncedLast24h, failed, total]
+      properties:
+        pending:
+          type: integer
+        syncedLast24h:
+          type: integer
+        failed:
+          type: integer
+        total:
+          type: integer
+
+    # Dashboard
+    DashboardStats:
+      type: object
+      required: [totalSurveys, activeSurveys, totalResponses, totalUsers, responsesToday, completionRate, pendingSync]
+      properties:
+        totalSurveys:
+          type: integer
+        activeSurveys:
+          type: integer
+        totalResponses:
+          type: integer
+        totalUsers:
+          type: integer
+        responsesToday:
+          type: integer
+        completionRate:
+          type: number
+        pendingSync:
+          type: integer
+
+    ActivityItem:
+      type: object
+      required: [id, type, message, createdAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [response_submitted, survey_published, user_invited, user_joined, sync_completed]
+        message:
+          type: string
+        userId:
+          type: ["string", "null"]
+        userName:
+          type: ["string", "null"]
+        surveyId:
+          type: ["string", "null"]
+        surveyTitle:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    TrendPoint:
+      type: object
+      required: [date, count]
+      properties:
+        date:
+          type: string
+        count:
+          type: integer
+
+    # Plans
+    Plan:
+      type: object
+      required: [id, name, priceFcfa, maxUsers, maxProjects, maxResponses, features]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        priceFcfa:
+          type: integer
+        maxUsers:
+          type: integer
+        maxProjects:
+          type: integer
+        maxResponses:
+          type: integer
+        features:
+          type: array
+          items:
+            type: string
+
+    UpgradeInput:
+      type: object
+      required: [planId]
+      properties:
+        planId:
+          type: string
+        paymentMethod:
+          type: string
+          enum: [orange_money, stripe]

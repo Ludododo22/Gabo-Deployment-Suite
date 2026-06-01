@@ -1,0 +1,125 @@
+# CONTEXTE
+Je veux créer un SaaS professionnel nommé "GabonSurveyHub", identique à https://surveytogo.net, adapté au marché gabonais (connexion instable, enquêtes terrain, besoins gouvernementaux/privés).
+
+# FONCTIONNALITÉS OBLIGATOIRES
+
+## 1. Système de Packs & Hiérarchie multi-niveaux
+
+**Packs d'abonnement** (paiement Orange Money Gabon + Stripe) :
+- Essai : Gratuit 14j - 1 projet, 100 réponses - Pas de hiérarchie
+- Pro : 49 000 FCFA - 20 projets, 5 000 réponses - 5 utilisateurs max
+- Business : 149 000 FCFA - 100 projets, 50 000 réponses - 25 utilisateurs max
+- Enterprise : Sur devis - Illimité - Hiérarchie illimitée
+
+**Hiérarchie des rôles** :
+- OWNER (niveau 1) : Client final - voit tout, gère tout, invite des ADMIN_AGENCE
+- ADMIN_AGENCE (niveau 2) : Gère une équipe terrain - invite des CHEF_EQUIPE
+- CHEF_EQUIPE (niveau 3) : Supervise des enquêteurs - invite des ENQUETEUR
+- ENQUETEUR (niveau 4) : Collecte uniquement - ne voit que ses missions
+
+**Règles de délégation** :
+- Un utilisateur ne peut inviter que des utilisateurs de niveau inférieur
+- Chaque invitation respecte le quota du pack (max_users)
+- Permissions granulaires via bitmask (CAN_CREATE_PROJECT, CAN_INVITE_USERS, CAN_VIEW_ALL_RESPONSES, CAN_EXPORT_DATA, CAN_MANAGE_BILLING, CAN_ASSIGN_MISSIONS)
+
+## 2. PWA installable multiplateforme
+
+- Installation sur iOS, Android, Windows, Mac via écran d'accueil
+- Fichier manifest.json complet (icons 72/192/512, screenshots, theme_color #1E3A8A)
+- Service Worker avec stratégies : stale-while-revalidate pour assets, cache-first pour questionnaires, network-first pour API
+- Bannière d'installation beforeinstallprompt
+- Page d'aide iOS (Ajouter à l'écran d'accueil)
+
+## 3. Soumission différée hors-ligne (Offline-first)
+
+**Queue IndexedDB** :
+- Structure: id, surveyId, respondentId, answers (JSON), mediaFiles (photos/signatures/audios en Base64), geolocation, createdAt, retryCount, status (pending/uploading/completed/failed)
+
+**Comportement** :
+- En mode hors-ligne : sauvegarde dans IndexedDB + notification locale
+- Dès que la connexion revient : synchronisation automatique
+- Backoff exponentiel (2^retryCount minutes, max 5 tentatives)
+- Reprise après coupure réseau pendant l'upload
+
+**Interface utilisateur** :
+- Widget flottant (bas droite) : affiche le nombre de réponses en attente
+- Page "Centre de synchronisation" pour enquêteurs : progression, bouton "Synchroniser maintenant"
+- Dashboard Admin : statistiques (en attente, synchronisées 24h, échecs)
+
+## 4. Module de création de sondages
+
+- Éditeur drag & drop avec 12 types de questions (choix unique, multi-choix, échelle 1-10, NPS, matrice, upload photo, signature, date/heure, texte long, numérique, géolocalisation, classement)
+- Logique de saut conditionnelle
+- Validation temps réel
+- Thème personnalisable (couleurs + logo client)
+
+## 5. Contrôle qualité terrain
+
+- Géofencing : enquête démarre uniquement dans zone GPS définie
+- Enregistrement silencieux (optionnel avec consentement)
+- Horodatage + géotagging automatique de chaque réponse
+- Détection de fraude (réponses trop rapides, schémas répétitifs)
+
+## 6. Dashboard & Analytics
+
+- Vue OWNER : consolidation de toute l'organisation (arbre hiérarchique)
+- Vue ENQUETEUR : uniquement ses missions
+- KPIs : taux de complétion, temps moyen, nombre de réponses
+- Export CSV/Excel/PDF multi-niveaux
+- Cartes et graphiques temps réel
+
+# STACK TECHNIQUE IMPÉRATIVE
+
+- Frontend : Next.js 15 (App Router) + Tailwind CSS + Shadcn/ui
+- Backend : Supabase (PostgreSQL + Auth + Row Level Security)
+- Base de données : PostgreSQL avec tables (organizations, users avec parent_user_id et permissions bitmask, pending_invites, queued_submissions, sync_logs)
+- PWA : next-pwa + service worker personnalisé
+- Paiements : Stripe Connect + Orange Money API
+
+# SCHÉMA BASE DE DONNÉES (SQL à générer)
+
+- Table organizations (id, name, owner_id, subscription_tier, max_users)
+- Table users (id, organization_id, role, parent_user_id, permissions INT bitmask, quota_limit, is_active)
+- Table pending_invites (id, email, organization_id, invited_by, role, permissions, token, expires_at)
+- Table queued_submissions (id, survey_id, respondent_id, answers JSONB, media_files JSONB, geolocation JSONB, status, retry_count, created_at, synced_at)
+- Table sync_logs (id, submission_queue_id, status, retry_count, error_message, synced_at)
+- Row Level Security obligatoire sur TOUTES les tables
+
+# CONTRAINTES DE SÉCURITÉ
+
+- RLS Supabase : un OWNER voit toute son organisation, un ENQUETEUR ne voit que ses réponses
+- Un utilisateur ne peut JAMAIS modifier un utilisateur de niveau supérieur ou égal
+- Tokens d'invitation expirent après 7 jours
+- Logs d'audit de toutes les invitations
+
+# LIVRABLES ATTENDUS (CODE COMPLET)
+
+1. Script SQL complet (tables + RLS + triggers + indexes)
+2. next.config.js avec configuration PWA
+3. public/manifest.json et public/sw.js
+4. lib/indexedDB.ts (wrapper complet)
+5. hooks/useOfflineQueue.ts (queue avec backoff exponentiel)
+6. components/OfflineQueueStatus.tsx (widget flottant)
+7. components/TeamManager.tsx (gestion hiérarchique avec arbre)
+8. app/dashboard/page.tsx (dashboard OWNER)
+9. app/dashboard/team/invite/page.tsx (invitation avec validation quota)
+10. app/survey/builder/page.tsx (éditeur drag & drop)
+11. app/survey/[id]/page.tsx (mode offline avec queue)
+12. app/api/submissions/route.ts (API reception avec déduplication)
+13. app/api/sync/trigger/route.ts (déclenchement manuel sync)
+14. app/interviewer/sync/page.tsx (centre synchronisation enquêteur)
+15. app/admin/offline-stats/page.tsx (dashboard queue pour super admin)
+
+# TESTS À VALIDER
+
+- Mode avion : remplir 50 questionnaires sans WiFi
+- Reconnexion : envoi automatique des 50 réponses
+- Coupure pendant upload : reprise au bon endroit
+- IndexedDB persiste après redémarrage téléphone
+- Installation PWA sur iOS et Android
+- Hiérarchie : OWNER invite ADMIN, ADMIN invite CHEF, CHEF invite ENQUETEUR
+- Quotas : impossible d'inviter au-delà de max_users du pack
+
+# TON RÔLE
+
+Tu es un Lead Developer senior spécialisé SaaS, PWA et offline-first. Génère le code complet, commenté, production-ready, typé TypeScript, prêt à être déployé sur Vercel + Supabase. Commence par le fichier lib/indexedDB.ts, puis hooks/useOfflineQueue.ts, puis le reste par ordre de priorité.

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "GabonSurveyHub"
+version = "1.0.0"
+id = "artifacts/gabon-survey-hub"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 26164
+
+[services.development]
+run = "pnpm --filter @workspace/gabon-survey-hub run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/gabon-survey-hub", "run", "build" ]
+publicDir = "artifacts/gabon-survey-hub/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "26164"
+BASE_PATH = "/"

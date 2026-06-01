@@ -1,0 +1,14 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "9CKXcLc6lrF-vdVJWGJ00"
+uri = "file://artifacts/gabon-survey-hub/public/images/hero-team.png"
+type = "image"
+title = "hero image african survey team"
+
+[[generated]]
+id = "UBT9JpDmXGOVUyEkxHQFL"
+uri = "file://artifacts/gabon-survey-hub/public/images/laptop-dashboard.png"
+type = "image"
+title = "laptop dashboard illustration"
