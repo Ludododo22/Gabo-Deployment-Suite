@@ -11,14 +11,35 @@ import { Slider } from "@/components/ui/slider";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { useGetSurvey, useSubmitResponse } from "@workspace/api-client-react";
-import { Globe, MapPin, CheckCircle2, ArrowLeft, ArrowRight, Send } from "lucide-react";
+import { Globe, MapPin, CheckCircle2, ArrowLeft, ArrowRight, Send, WifiOff } from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "@/contexts/AuthContext";
+
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+function usePublicSurvey(id: string) {
+  const [data, setData] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  useEffect(() => {
+    setIsLoading(true);
+    fetch(`${BASE}/api/public/surveys/${id}`)
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { setData(d); setIsLoading(false); })
+      .catch(() => setIsLoading(false));
+  }, [id]);
+  return { data, isLoading };
+}
 
 export default function SurveyFill() {
   const { id } = useParams();
   const [, navigate] = useLocation();
-  const { data: survey } = useGetSurvey(id!);
+  const { user, token } = useAuth();
+
+  const isAuthenticated = !!token && !!user;
+
+  const { data: authSurvey } = useGetSurvey(id!, { query: { enabled: isAuthenticated } });
+  const { data: publicSurveyData, isLoading: publicLoading } = usePublicSurvey(id!);
   const { mutateAsync: submitResponse, isPending: submitting } = useSubmitResponse();
 
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -26,32 +47,54 @@ export default function SurveyFill() {
   const [submitted, setSubmitted] = useState(false);
   const [startTime] = useState(Date.now());
 
-  const s = survey as any;
-  const questions: any[] = s?.questions ?? [];
+  const survey: any = isAuthenticated ? authSurvey : publicSurveyData;
+  const questions: any[] = survey?.questions ?? [];
   const current = questions[currentIdx];
-  const progress = questions.length > 0 ? ((currentIdx) / questions.length) * 100 : 0;
+  const progress = questions.length > 0 ? (currentIdx / questions.length) * 100 : 0;
 
   function setAnswer(questionId: string, value: any) {
     setAnswers(a => ({ ...a, [questionId]: value }));
   }
 
   function handleCheckbox(questionId: string, option: string, checked: boolean) {
-    const current = answers[questionId] ?? [];
-    const next = checked ? [...current, option] : current.filter((v: string) => v !== option);
+    const cur = answers[questionId] ?? [];
+    const next = checked ? [...cur, option] : cur.filter((v: string) => v !== option);
     setAnswer(questionId, next);
   }
 
   async function handleSubmit() {
     const duration = Math.floor((Date.now() - startTime) / 1000);
     try {
-      await submitResponse({
-        surveyId: id!,
-        data: { answers, duration },
-      });
+      if (isAuthenticated) {
+        await submitResponse({ surveyId: id!, data: { answers, duration } });
+      } else {
+        const r = await fetch(`${BASE}/api/public/surveys/${id}/responses`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ answers, duration }),
+        });
+        if (!r.ok) throw new Error("Erreur serveur");
+      }
       setSubmitted(true);
       toast.success("Reponse enregistree !");
     } catch { toast.error("Erreur lors de l'envoi"); }
   }
+
+  if (publicLoading && !isAuthenticated) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+
+  if (!survey && !publicLoading) return (
+    <div className="min-h-screen flex items-center justify-center px-4">
+      <div className="text-center max-w-sm">
+        <WifiOff className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-40" />
+        <h2 className="text-xl font-bold text-foreground mb-2">Enquete introuvable</h2>
+        <p className="text-muted-foreground text-sm">Cette enquete n'existe pas ou n'est plus disponible.</p>
+      </div>
+    </div>
+  );
 
   if (submitted) return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-emerald-50 flex items-center justify-center px-4">
@@ -61,7 +104,11 @@ export default function SurveyFill() {
         </div>
         <h2 className="text-2xl font-black text-foreground mb-2">Merci !</h2>
         <p className="text-muted-foreground mb-6">Votre reponse a bien ete enregistree.</p>
-        <Button onClick={() => navigate("/my-missions")}>Retour aux missions</Button>
+        {isAuthenticated ? (
+          <Button onClick={() => navigate("/my-missions")}>Retour aux missions</Button>
+        ) : (
+          <p className="text-xs text-muted-foreground">Vous pouvez fermer cette fenetre.</p>
+        )}
       </motion.div>
     </div>
   );
@@ -74,9 +121,16 @@ export default function SurveyFill() {
             <div className="w-7 h-7 bg-primary rounded-lg flex items-center justify-center">
               <Globe className="w-4 h-4 text-white" />
             </div>
-            <span className="font-bold text-sm text-foreground truncate max-w-[200px]">{s?.title}</span>
+            <span className="font-bold text-sm text-foreground truncate max-w-[200px]">{survey?.title}</span>
           </div>
-          <Badge variant="secondary" className="text-xs">{currentIdx + 1} / {questions.length}</Badge>
+          <div className="flex items-center gap-2">
+            {!isAuthenticated && (
+              <Badge variant="outline" className="text-xs gap-1">
+                <Globe className="w-3 h-3" /> Acces public
+              </Badge>
+            )}
+            <Badge variant="secondary" className="text-xs">{currentIdx + 1} / {questions.length}</Badge>
+          </div>
         </div>
         <div className="max-w-2xl mx-auto mt-3">
           <Progress value={progress} className="h-1.5" />
@@ -139,12 +193,7 @@ export default function SurveyFill() {
                     )}
                     {(current.type === "scale" || current.type === "rating") && (
                       <div className="space-y-3">
-                        <Slider
-                          min={1} max={5} step={1}
-                          value={[answers[current.id] ?? 3]}
-                          onValueChange={([v]) => setAnswer(current.id, v)}
-                          className="w-full"
-                        />
+                        <Slider min={1} max={5} step={1} value={[answers[current.id] ?? 3]} onValueChange={([v]) => setAnswer(current.id, v)} className="w-full" />
                         <div className="flex justify-between text-xs text-muted-foreground">
                           <span>1 - Tres mauvais</span><span>5 - Excellent</span>
                         </div>
@@ -155,11 +204,8 @@ export default function SurveyFill() {
                       <div className="space-y-3">
                         <div className="flex gap-1 flex-wrap justify-center">
                           {Array.from({ length: 11 }, (_, i) => (
-                            <button
-                              key={i}
-                              onClick={() => setAnswer(current.id, i)}
-                              className={`w-10 h-10 rounded-lg text-sm font-bold transition-all ${answers[current.id] === i ? "bg-primary text-white shadow-md" : "bg-muted hover:bg-primary/10 text-foreground"}`}
-                            >
+                            <button key={i} onClick={() => setAnswer(current.id, i)}
+                              className={`w-10 h-10 rounded-lg text-sm font-bold transition-all ${answers[current.id] === i ? "bg-primary text-white shadow-md" : "bg-muted hover:bg-primary/10 text-foreground"}`}>
                               {i}
                             </button>
                           ))}
@@ -182,6 +228,21 @@ export default function SurveyFill() {
                           <MapPin className="w-4 h-4 mr-2" />
                           {answers[current.id] ? `${answers[current.id].lat?.toFixed(4)}, ${answers[current.id].lng?.toFixed(4)}` : "Capturer GPS"}
                         </Button>
+                      </div>
+                    )}
+                    {current.type === "photo" && (
+                      <div className="p-4 bg-muted/30 rounded-lg text-center">
+                        <input type="file" accept="image/*" capture="environment"
+                          onChange={e => {
+                            const file = e.target.files?.[0];
+                            if (file) { setAnswer(current.id, file.name); toast.success("Photo capturee !"); }
+                          }}
+                          className="hidden" id={`photo-${current.id}`} />
+                        <Label htmlFor={`photo-${current.id}`} className="cursor-pointer">
+                          <Button variant="outline" size="sm" asChild>
+                            <span>{answers[current.id] ? `Photo: ${answers[current.id]}` : "Prendre une photo"}</span>
+                          </Button>
+                        </Label>
                       </div>
                     )}
                   </CardContent>

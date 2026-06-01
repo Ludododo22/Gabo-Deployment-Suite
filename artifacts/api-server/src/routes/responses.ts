@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { responsesTable, activityLogTable, surveysTable } from "@workspace/db";
+import { responsesTable, activityLogTable, surveysTable, questionsTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import { requireAuth } from "../middlewares/auth";
 
@@ -42,8 +42,55 @@ router.post("/surveys/:surveyId/responses", requireAuth, async (req, res) => {
 
 router.get("/surveys/:surveyId/responses/export", requireAuth, async (req, res) => {
   try {
-    const responses = await db.select().from(responsesTable).where(and(eq(responsesTable.surveyId, req.params.surveyId), eq(responsesTable.organizationId, req.user!.organizationId!)));
-    res.json({ downloadUrl: `/api/surveys/${req.params.surveyId}/responses/export`, format: "csv", rowCount: responses.length });
+    const surveys = await db.select().from(surveysTable).where(eq(surveysTable.id, req.params.surveyId)).limit(1);
+    if (!surveys.length) { res.status(404).json({ error: "Survey not found" }); return; }
+
+    const questions = await db.select().from(questionsTable)
+      .where(eq(questionsTable.surveyId, req.params.surveyId))
+      .orderBy(questionsTable.position);
+
+    const responses = await db.select().from(responsesTable)
+      .where(and(eq(responsesTable.surveyId, req.params.surveyId), eq(responsesTable.organizationId, req.user!.organizationId!)))
+      .orderBy(responsesTable.submittedAt);
+
+    const escapeCSV = (v: unknown): string => {
+      if (v === null || v === undefined) return "";
+      const str = Array.isArray(v) ? v.join("; ") : typeof v === "object" ? JSON.stringify(v) : String(v);
+      if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    };
+
+    const headers = [
+      "ID Reponse",
+      "Date soumission",
+      "Duree (s)",
+      "Latitude",
+      "Longitude",
+      ...questions.map(q => escapeCSV(q.title)),
+    ];
+
+    const rows = responses.map(r => {
+      const answers = (r.answers as Record<string, unknown>) ?? {};
+      const geo = r.geolocation as Record<string, number> | null;
+      return [
+        escapeCSV(r.id),
+        escapeCSV(r.submittedAt ? new Date(r.submittedAt).toISOString() : ""),
+        escapeCSV(r.duration),
+        escapeCSV(geo?.lat ?? ""),
+        escapeCSV(geo?.lng ?? ""),
+        ...questions.map(q => escapeCSV(answers[q.id])),
+      ].join(",");
+    });
+
+    const csv = [headers.join(","), ...rows].join("\n");
+    const filename = `${surveys[0].title.replace(/[^a-z0-9]/gi, "_")}_reponses_${new Date().toISOString().slice(0, 10)}.csv`;
+
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+    res.setHeader("Cache-Control", "no-cache");
+    res.send("\uFEFF" + csv);
   } catch (err) {
     req.log.error({ err }, "exportResponses error");
     res.status(500).json({ error: "Internal server error" });

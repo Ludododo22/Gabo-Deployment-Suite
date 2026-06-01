@@ -9,10 +9,12 @@ import responsesRouter from "./responses";
 import syncRouter from "./sync";
 import dashboardRouter from "./dashboard";
 import adminRouter from "./admin";
+import publicRouter from "./public";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(publicRouter);
 router.use(authRouter);
 router.use(organizationsRouter);
 router.use(usersRouter);

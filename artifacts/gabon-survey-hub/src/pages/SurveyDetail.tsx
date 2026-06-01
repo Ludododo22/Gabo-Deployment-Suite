@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetSurvey, useGetSurveyAnalytics, usePublishSurvey, useArchiveSurvey } from "@workspace/api-client-react";
-import { ArrowLeft, Edit3, BarChart3, Send, Archive, Eye, Clock, CheckCircle2, MapPin } from "lucide-react";
+import { ArrowLeft, Edit3, BarChart3, Send, Archive, Eye, Clock, CheckCircle2, MapPin, Link2, Copy } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
@@ -219,6 +219,21 @@ export default function SurveyDetail() {
               <Eye className="w-3.5 h-3.5" />
               Apercu
             </Button>
+            {s?.status === "published" && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 text-primary border-primary/30 hover:bg-primary/5"
+                onClick={() => {
+                  const url = `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, "")}/survey/${id}/fill`;
+                  navigator.clipboard.writeText(url).then(() => toast.success("Lien copie dans le presse-papiers !"));
+                }}
+                data-testid="button-copy-share-link"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                Partager
+              </Button>
+            )}
             {s?.status === "draft" && (
               <Button size="sm" onClick={handlePublish} disabled={publishing} className="gap-1.5">
                 <Send className="w-3.5 h-3.5" />

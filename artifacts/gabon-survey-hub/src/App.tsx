@@ -21,6 +21,7 @@ import MyMissions from "@/pages/MyMissions";
 import MySyncCenter from "@/pages/MySyncCenter";
 import Settings from "@/pages/Settings";
 import AdminPanel from "@/pages/AdminPanel";
+import SurveyTemplates from "@/pages/SurveyTemplates";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -74,8 +75,9 @@ function Router() {
       <Route path="/surveys/:id">
         {() => <ProtectedRoute component={SurveyDetail} />}
       </Route>
-      <Route path="/survey/:id/fill">
-        {() => <ProtectedRoute component={SurveyFill} />}
+      <Route path="/survey/:id/fill" component={SurveyFill} />
+      <Route path="/templates">
+        {() => <ProtectedRoute component={SurveyTemplates} />}
       </Route>
       <Route path="/team">
         {() => <ProtectedRoute component={Team} />}

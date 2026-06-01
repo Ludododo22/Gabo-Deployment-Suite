@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   LayoutDashboard, FileText, Users, RefreshCw, Settings,
   LogOut, ChevronLeft, ChevronRight, Menu, X, Clipboard,
-  BarChart3, Shield, Globe
+  BarChart3, Shield, Globe, Layout
 } from "lucide-react";
 import { useGetSyncStats } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
@@ -83,6 +83,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const ownerNavItems: NavItem[] = [
     { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
     { label: "Enquetes", href: "/surveys", icon: FileText },
+    { label: "Modeles", href: "/templates", icon: Layout },
     { label: "Equipe", href: "/team", icon: Users },
     { label: "Synchronisation", href: "/sync", icon: RefreshCw, badge: syncStats?.pending },
     { label: "Parametres", href: "/settings", icon: Settings },
