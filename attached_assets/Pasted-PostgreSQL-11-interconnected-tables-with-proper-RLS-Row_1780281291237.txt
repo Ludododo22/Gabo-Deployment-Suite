@@ -1,0 +1,117 @@
+PostgreSQL)
+11 interconnected tables with proper RLS (Row Level Security) policies
+Multi-level user hierarchy: OWNER → ADMIN_AGENCE → CHEF_EQUIPE → ENQUETEUR
+Complete subscription system with 4 tiers (Trial, Pro, Business, Enterprise)
+Audit logging and automatic triggers
+IndexedDB structure for offline data storage
+2. Stunning Landing Page
+Modern, animated design using Framer Motion
+Professional hero section with gradient overlays
+Features showcase with interactive cards
+Pricing comparison table
+Client testimonials
+Mobile-responsive with smooth animations
+SEO-optimized meta tags
+3. Authentication System
+Bolt Database Auth integration
+Login/Register pages with beautiful UI
+Auto-redirect after authentication
+Profile management
+Password reset functionality
+4. Multi-Level Team Management
+Hierarchical team structure visualization
+User invitation system with quota validation
+Role-based permissions (bitmask system)
+Pending invites tracking
+Organization stats dashboard
+5. PWA Implementation
+Configured vite-plugin-pwa with service worker
+Auto-generated manifest.webmanifest
+Offline caching strategies (NetworkFirst, CacheFirst, StaleWhileRevalidate)
+Installable on iOS, Android, Windows, Mac
+Theme color and app icons configured
+6. Offline-First Architecture
+IndexedDB wrapper (lib/indexedDB.ts) with full CRUD operations
+useOfflineQueue hook with exponential backoff retry system
+Queue management for pending, failed, and completed submissions
+Background synchronization when online
+Floating widget showing pending syncs
+7. Survey Builder
+Drag-and-drop question reordering
+12 question types implemented:
+Single/Multiple choice, Scale 1-10, NPS
+Matrix, Photo upload, Signature
+DateTime, Long text, Numeric
+Geolocation, Ranking
+Question logic and validation
+Required field marking
+Survey settings (geofencing, fraud detection)
+8. Survey Execution Interface
+Step-by-step question navigation
+Progress indicator
+GPS location capture
+Automatic offline fallback
+Media file support (photo, audio, signature)
+Completion time tracking
+9. Synchronization Center
+Real-time sync status dashboard
+Pending/failed/completed submission views
+Manual sync trigger
+Clear completed submissions
+Network status indicator (online/offline)
+10. Dashboard & Analytics
+KPI cards (total responses, today, active projects, team members)
+Interactive charts (Line, Bar, Doughnut) using Chart.js
+Recent responses feed
+Quick action cards
+Welcome notification
+11. Settings Panel
+Profile management
+Organization settings
+Security options (password reset)
+Notification preferences
+Export user data
+Danger zone with account deletion
+Technical Stack
+Frontend: React 18 + TypeScript + Vite
+Styling: Tailwind CSS with custom configuration
+Animations: Framer Motion
+State Management: Zustand with persist middleware
+Routing: React Router v6
+Charts: Chart.js + react-chartjs-2
+Icons: Lucide React
+Database: Bolt Database (PostgreSQL + Auth + RLS)
+Offline: IndexedDB via idb library
+PWA: vite-plugin-pwa with Workbox
+Project Structure
+
+src/
+├── components/          # Reusable components
+│   ├── DashboardLayout.tsx
+│   └── ProtectedRoute.tsx
+├── hooks/              # Custom hooks
+│   └── useOfflineQueue.ts
+├── lib/                # Utility libraries
+│   ├── indexedDB.ts
+│   └── supabase.ts
+├── pages/              # Application pages
+│   ├── LandingPage.tsx
+│   ├── LoginPage.tsx
+│   ├── RegisterPage.tsx
+│   ├── DashboardPage.tsx
+│   ├── ProjectsPage.tsx
+│   ├── SurveyBuilderPage.tsx
+│   ├── SurveyExecutePage.tsx
+│   ├── TeamPage.tsx
+│   ├── SyncCenterPage.tsx
+│   └── SettingsPage.tsx
+├── store/              # State management
+│   └── authStore.ts
+└── types/              # TypeScript definitions
+    └── index.ts
+Build Output
+Production-optimized bundle (731 KB gzipped: 224 KB)
+Service worker generated with 5 precached entries
+Ready for deployment on Vercel, Netlify, or any static hosting
+All environment variables configured for Bolt Database
+The application is fully functional and ready for deployment. Users can register, create surveys, collect data offline, manage teams hierarchically, and view real-time analytics. The PWA can be installed on any device and works seamlessly without internet connection.
