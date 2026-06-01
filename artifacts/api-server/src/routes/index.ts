@@ -8,6 +8,7 @@ import questionsRouter from "./questions";
 import responsesRouter from "./responses";
 import syncRouter from "./sync";
 import dashboardRouter from "./dashboard";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(questionsRouter);
 router.use(responsesRouter);
 router.use(syncRouter);
 router.use(dashboardRouter);
+router.use(adminRouter);
 
 export default router;

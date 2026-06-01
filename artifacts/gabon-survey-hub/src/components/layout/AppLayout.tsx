@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   LayoutDashboard, FileText, Users, RefreshCw, Settings,
   LogOut, ChevronLeft, ChevronRight, Menu, X, Clipboard,
-  BarChart3, MapPin, Shield, Globe
+  BarChart3, Shield, Globe
 } from "lucide-react";
 import { useGetSyncStats } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
@@ -71,6 +71,15 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { data: syncStats } = useGetSyncStats();
 
+  const superAdminNavItems: NavItem[] = [
+    { label: "Administration", href: "/admin", icon: Shield },
+    { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
+    { label: "Enquetes", href: "/surveys", icon: FileText },
+    { label: "Equipe", href: "/team", icon: Users },
+    { label: "Synchronisation", href: "/sync", icon: RefreshCw, badge: syncStats?.pending },
+    { label: "Parametres", href: "/settings", icon: Settings },
+  ];
+
   const ownerNavItems: NavItem[] = [
     { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
     { label: "Enquetes", href: "/surveys", icon: FileText },
@@ -84,19 +93,26 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     { label: "Synchronisation", href: "/my-sync", icon: RefreshCw, badge: syncStats?.pending },
   ];
 
-  const navItems = user?.role === "ENQUETEUR" ? enqueteurNavItems : ownerNavItems;
+  const navItems =
+    user?.role === "SUPER_ADMIN"
+      ? superAdminNavItems
+      : user?.role === "ENQUETEUR"
+      ? enqueteurNavItems
+      : ownerNavItems;
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-sidebar text-sidebar-foreground">
       <div className={cn("flex items-center h-16 px-4 border-b border-sidebar-border", collapsed && "justify-center")}>
         {!collapsed ? (
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 bg-sidebar-primary rounded-lg flex items-center justify-center flex-shrink-0">
               <Globe className="w-4 h-4 text-sidebar-primary-foreground" />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-bold text-white truncate">GabonSurveyHub</p>
-              <p className="text-xs text-sidebar-foreground/50 truncate">{user?.organization?.name || "Plateforme"}</p>
+              <p className="text-sm font-bold text-white truncate tracking-tight">GabonSurveyHub</p>
+              <p className="text-xs text-sidebar-foreground/50 truncate">
+                {user?.role === "SUPER_ADMIN" ? "Plateforme Admin" : user?.organization?.name ?? "Plateforme"}
+              </p>
             </div>
           </div>
         ) : (
@@ -106,18 +122,25 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         )}
       </div>
 
-      <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-        {!collapsed && (
-          <p className="text-xs text-sidebar-foreground/40 uppercase tracking-wider px-3 mb-2">Navigation</p>
+      <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
+        {!collapsed && user?.role === "SUPER_ADMIN" && (
+          <p className="text-xs text-sidebar-foreground/40 uppercase tracking-wider px-3 mb-2 mt-1">Superadmin</p>
         )}
-        {navItems.map(item => (
-          <NavLink
-            key={item.href}
-            item={item}
-            collapsed={collapsed}
-            active={location === item.href || (item.href !== "/dashboard" && location.startsWith(item.href))}
-          />
-        ))}
+        {navItems.map((item, i) => {
+          const isAdminSeparator = user?.role === "SUPER_ADMIN" && i === 1 && !collapsed;
+          return (
+            <div key={item.href}>
+              {isAdminSeparator && (
+                <div className="my-2 border-t border-sidebar-border mx-3" />
+              )}
+              <NavLink
+                item={item}
+                collapsed={collapsed}
+                active={location === item.href || (item.href !== "/dashboard" && item.href !== "/admin" && location.startsWith(item.href))}
+              />
+            </div>
+          );
+        })}
       </nav>
 
       <div className="p-3 border-t border-sidebar-border space-y-2">
@@ -129,8 +152,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </Avatar>
           {!collapsed && (
             <div className="min-w-0">
-              <p className="text-sm font-medium text-sidebar-foreground truncate">{user?.fullName}</p>
-              <p className="text-xs text-sidebar-foreground/50 truncate">{user?.role}</p>
+              <p className="text-sm font-semibold text-sidebar-foreground truncate leading-tight">{user?.fullName}</p>
+              <p className="text-xs text-sidebar-foreground/50 truncate">
+                {user?.role === "SUPER_ADMIN" ? "Super Admin" :
+                 user?.role === "OWNER" ? "Proprietaire" :
+                 user?.role === "ADMIN_AGENCE" ? "Admin Agence" :
+                 user?.role === "CHEF_EQUIPE" ? "Chef d'equipe" : "Enqueteur"}
+              </p>
             </div>
           )}
         </div>
@@ -138,7 +166,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           variant="ghost"
           size="sm"
           onClick={logout}
-          className={cn("w-full text-sidebar-foreground/60 hover:text-destructive hover:bg-destructive/10 gap-2", collapsed && "justify-center px-2")}
+          className={cn(
+            "w-full text-sidebar-foreground/60 hover:text-destructive hover:bg-destructive/10 gap-2 transition-colors",
+            collapsed && "justify-center px-2"
+          )}
           data-testid="button-logout"
         >
           <LogOut className="w-4 h-4 flex-shrink-0" />
@@ -148,7 +179,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="hidden lg:flex absolute -right-3 top-20 w-6 h-6 bg-sidebar-border rounded-full items-center justify-center cursor-pointer hover:bg-sidebar-accent transition-colors z-10"
+        className="hidden lg:flex absolute -right-3 top-20 w-6 h-6 bg-sidebar border border-sidebar-border rounded-full items-center justify-center cursor-pointer hover:bg-sidebar-accent transition-colors z-10"
         data-testid="button-collapse-sidebar"
       >
         {collapsed ? <ChevronRight className="w-3 h-3 text-sidebar-foreground" /> : <ChevronLeft className="w-3 h-3 text-sidebar-foreground" />}
@@ -199,7 +230,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <div className="w-6 h-6 bg-primary rounded flex items-center justify-center mr-2">
             <Globe className="w-3 h-3 text-white" />
           </div>
-          <span className="font-bold text-sm">GabonSurveyHub</span>
+          <span className="font-bold text-sm tracking-tight">GabonSurveyHub</span>
         </div>
         <main className="flex-1 overflow-y-auto">
           {children}
